@@ -1,52 +1,65 @@
 import IconHelper from "@/helper/icon_helper";
 import ImgHelper from "@/helper/img_helper";
+import { SITE } from "@/helper/site";
 import { Socialmedia } from "@/helper/Socialmedia";
 import Image from "next/image";
 import Link from "next/link";
 
 const products = [
-  "Adults Garments",
-  "Children's Wear",
-  "Infants Wear",
-  "Custom Orders",
-  "Private Label",
+  { label: "Adults Garments", href: "/#products" },
+  { label: "Children's Wear", href: "/#products" },
+  { label: "Infants Wear", href: "/#products" },
+  { label: "Custom Orders", href: "/#contact" },
+  { label: "Private Label", href: "/#strengths" },
 ];
+
 const company = [
-  { label: "About Us", href: "#about" },
-  { label: "Our Process", href: "#process" },
-  { label: "Why iMarrt", href: "#strengths" },
-  { label: "Our Brand", href: "#ourbrand" },
-  { label: "Our collections", href: "#collections" },
-  { label: "Contact", href: "#contact" },
+  { label: "About Us", href: "/#about" },
+  { label: "Our Process", href: "/#process" },
+  { label: "Why iMarrt", href: "/#strengths" },
+  { label: "Our Brand", href: "/#ourbrand" },
+  { label: "Our Collections", href: "/#collections" },
+  { label: "Contact", href: "/#contact" },
 ];
+
 const contact = [
   {
     ico: IconHelper.contact.call,
-    label: "+91 86754 50005",
-    label2: "+91 9965510005",
-    href: "tel:+918675450005",
-    href2: "tel:+919965510005",
+    label: "Phone",
+    links: SITE.phoneLinks.map((p) => ({ text: p.label, href: p.href })),
   },
   {
     ico: IconHelper.contact.mail,
-    label: "info@imarrt.com",
-    label2: "sales@imarrt.com",
-    href: "mailto:info@imarrt.com",
-    href2: "mailto:sales@imarrt.com",
+    label: "Email",
+    links: SITE.emails.map((e) => ({ text: e, href: `mailto:${e}` })),
   },
   {
     ico: IconHelper.contact.openbox,
-    label: "www.imarrt.com",
-    href: "http://www.imarrt.com",
+    label: "Website",
+    links: [{ text: SITE.displayUrl, href: SITE.url }],
   },
   {
     ico: IconHelper.contact.location,
-    label: "Tirupur – 641 601",
-    href: "https://maps.app.goo.gl/MxhjV3xTvFSHckwU6",
+    label: "Location",
+    links: [
+      {
+        text: `${SITE.address.locality} – ${SITE.address.postalCodeDisplay}`,
+        href: SITE.mapUrl,
+        external: true,
+      },
+    ],
   },
 ];
 
+const footerLink =
+  "no-underline text-[0.78rem] text-[whitesmoke] transition-colors duration-[220ms] hover:text-[#F8E22A]";
+
+const headingClass =
+  "text-[0.7rem] font-black tracking-[0.18em] uppercase text-white/[0.38] mb-[18px]";
+
 export default function Footer() {
+  const year = new Date().getFullYear();
+
   return (
     <>
       <footer
@@ -68,17 +81,16 @@ export default function Footer() {
         >
           {/* Brand */}
           <div>
-            <Link href="#top">
-              <div className="bg-[#F8E22A] px-[10px] py-[6px] rounded-md inline-block hover:scale-105 transition-transform duration-300">
+            <Link href="/#top" aria-label="iMarrt – back to top">
+              <span className="bg-[#F8E22A] px-[10px] py-[6px] rounded-md inline-block hover:scale-105 transition-transform duration-300">
                 <Image
                   src={ImgHelper.logo.main}
                   alt="iMarrt logo"
                   className="block w-[100px] h-auto"
                   width={120}
                   height={40}
-                  priority
                 />
-              </div>
+              </span>
             </Link>
 
             <p className="text-[0.78rem] leading-[1.85] mb-5 text-white mt-2">
@@ -94,98 +106,81 @@ export default function Footer() {
                 border border-white/[0.08] rounded-[20px]
               "
             >
-              <span className="w-[6px] h-[6px] rounded-full bg-[#F8E22A] shrink-0" />
+              <span aria-hidden className="w-[6px] h-[6px] rounded-full bg-[#F8E22A] shrink-0" />
               Tirupur, Tamil Nadu — India&apos;s Knitwear Capital
             </span>
-            <div className="mt-auto py-5">
+            <div className="py-5">
               <Socialmedia />
             </div>
           </div>
 
           {/* Products */}
-          <div>
-            <div className="text-[0.7rem] font-black tracking-[0.18em] uppercase text-white/[0.38] mb-[18px]">
-              Products
-            </div>
+          <nav aria-label="Products">
+            <div className={headingClass}>Products</div>
             <ul className="list-none p-0 m-0">
-              {products.map((p, i) => (
-                <li
-                  key={i}
-                  className="mb-[10px] flex items-center gap-[9px]"
-                >
-                  <Link
-                    href="#"
-                    className="no-underline text-[0.78rem] text-[whitesmoke] transition-colors duration-[220ms] hover:text-[#F8E22A]"
-                  >
-                    {p}
+              {products.map((p) => (
+                <li key={p.label} className="mb-[10px]">
+                  <Link href={p.href} className={footerLink}>
+                    {p.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           {/* Company */}
-          <div>
-            <div className="text-[0.7rem] font-black tracking-[0.18em] uppercase text-white/[0.38] mb-[18px]">
-              Company
-            </div>
+          <nav aria-label="Company">
+            <div className={headingClass}>Company</div>
             <ul className="list-none p-0 m-0">
-              {company.map((c, i) => (
-                <li
-                  key={i}
-                  className="mb-[10px] flex items-center gap-[9px]"
-                >
-                  <Link
-                    href={c.href}
-                    className="no-underline text-[0.78rem] text-[whitesmoke] transition-colors duration-[220ms] hover:text-[#F8E22A]"
-                  >
+              {company.map((c) => (
+                <li key={c.label} className="mb-[10px]">
+                  <Link href={c.href} className={footerLink}>
                     {c.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           {/* Contact */}
           <div>
-            <div className="text-[0.7rem] font-black tracking-[0.18em] uppercase text-white/[0.38] mb-[18px]">
-              Contact
-            </div>
-            <ul className="list-none p-0 m-0">
-              {contact.map((c, i) => {
-                const Icon = c.ico;
-                return (
-                  <li
-                    key={i}
-                    className="mb-[10px] flex items-center gap-[9px]"
-                  >
-                    <span
-                      className="
-                        w-7 h-7 rounded-md
-                        bg-[rgba(245,200,0,0.1)]
-                        flex items-center justify-center shrink-0
-                      "
-                    >
-                      <Icon size={13} color="#F8E22A" />
-                    </span>
-                    <div className="flex flex-col items-center justify-start gap-[2px]">
-                      <a
-                        href={c.href}
-                        className="no-underline text-[0.78rem] text-[whitesmoke] transition-colors duration-[220ms] hover:text-[#F8E22A]"
+            <div className={headingClass}>Contact</div>
+            <address className="not-italic">
+              <ul className="list-none p-0 m-0">
+                {contact.map((c) => {
+                  const Icon = c.ico;
+                  return (
+                    <li key={c.label} className="mb-[10px] flex items-start gap-[9px]">
+                      <span
+                        aria-hidden
+                        className="
+                          w-7 h-7 rounded-md
+                          bg-[rgba(245,200,0,0.1)]
+                          flex items-center justify-center shrink-0
+                        "
                       >
-                        {c.label}
-                      </a>
-                      <a
-                        href={c.href2}
-                        className="no-underline text-[0.78rem] text-[whitesmoke] transition-colors duration-[220ms] hover:text-[#F8E22A]"
-                      >
-                        {c.label2}
-                      </a>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                        <Icon size={13} color="#F8E22A" />
+                      </span>
+                      <span className="sr-only">{c.label}: </span>
+                      <div className="flex flex-col items-start gap-[2px] pt-[5px]">
+                        {c.links.map((l) => (
+                          <a
+                            key={l.text}
+                            href={l.href}
+                            {...("external" in l && l.external
+                              ? { target: "_blank", rel: "noopener noreferrer" }
+                              : {})}
+                            className={footerLink}
+                          >
+                            {l.text}
+                          </a>
+                        ))}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </address>
           </div>
         </div>
 
@@ -198,19 +193,20 @@ export default function Footer() {
             max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-[6px]
           "
         >
-          <span>© 2026 iMarrt. All rights reserved.</span>
+          <span>© {year} iMarrt. All rights reserved.</span>
 
           <span className="flex items-center gap-[6px]">
             Built by{" "}
-            <Link
+            <a
               href="https://www.mecatronix.one"
               target="_blank"
-              className="group"
+              rel="noopener noreferrer"
+              className="group no-underline"
             >
               <span className="font-dancing inline-flex items-center gap-[6px]">
                 <Image
                   src={ImgHelper.mecatronix.mecalogo}
-                  alt="Mecatronix"
+                  alt=""
                   width={20}
                   height={20}
                 />
@@ -223,7 +219,7 @@ export default function Footer() {
                   </span>
                 </span>
               </span>
-            </Link>
+            </a>
           </span>
         </div>
       </footer>
@@ -246,7 +242,7 @@ export default function Footer() {
             Ready to place a bulk order? Let&apos;s talk.
           </span>
           <Link
-            href="#contact"
+            href="/#contact"
             className="
               bg-[#111111] text-[#F8E22A]
               text-[0.65rem] font-bold tracking-[0.13em] uppercase

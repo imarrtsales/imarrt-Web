@@ -7,7 +7,7 @@ const strengths = [
     title: "Tirupur heritage",
     stat: "Since 2009",
     text:
-      " Our Mother Company Start in 1976 From Tirupur — India's knitwear capital. Deep supply chains and decades of export expertise.",
+      "Our parent company was founded in 1976 in Tirupur — India's knitwear capital. Deep supply chains and decades of export expertise.",
     icon: (
       <>
         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />

@@ -97,7 +97,9 @@ export default function Process() {
                   src={s.img}
                   alt={s.title}
                   fill
-                  className="w-full h-full object-cover"
+                  sizes="210px"
+                  placeholder="blur"
+                  className="object-cover"
                 />
               </div>
 

@@ -1,14 +1,8 @@
-"use client";
-
 import ImgHelper from "@/helper/img_helper";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 
 export default function Hero() {
-  const [, setOpen] = useState(false);
-  const close = () => setOpen(false);
-
   return (
     <section className="bg-[#F8E22A]">
       <div
@@ -36,11 +30,12 @@ export default function Hero() {
             max-[600px]:px-6 max-[600px]:pt-12 max-[600px]:pb-8
           "
         >
-          <Link href="#top" onClick={close}>
+          <Link href="/#top" aria-label="iMarrt – back to top">
             <Image
               src={ImgHelper.logo.hero1}
               alt="iMarrt logo"
               className="block w-[85%] mb-20 h-auto relative z-[2]"
+              sizes="(max-width: 900px) 85vw, 40vw"
               priority
             />
           </Link>
@@ -73,7 +68,7 @@ export default function Hero() {
             "
           >
             <Link
-              href="#products"
+              href="/#products"
               className="
                 inline-block bg-[#111111] text-[#F8E22A] px-9 py-[14px] rounded-[3px]
                 no-underline text-[0.71rem] font-bold tracking-[0.17em] uppercase
@@ -85,7 +80,7 @@ export default function Hero() {
             </Link>
 
             <Link
-              href="#contact"
+              href="/#contact"
               className="
                 inline-block border-2 border-[#111111] text-[#111111] px-9 py-3 rounded-[3px]
                 no-underline text-[0.71rem] font-bold tracking-[0.17em] uppercase
@@ -135,7 +130,7 @@ export default function Hero() {
         </div>
 
         {/* Right side */}
-        <div className="relative flex items-center justify-end py-12 pr-10 pl-0 min-h-[520px] overflow-hidden font-sans max-[900px]:justify-start max-[900px]:px-6 max-[600px]:justify-center max-[600px]:px-4">
+        <div className="relative flex items-center justify-end py-12 pr-10 pl-0 min-h-[520px] overflow-hidden max-[900px]:justify-start max-[900px]:px-6 max-[600px]:justify-center max-[600px]:px-4">
           <div className="relative w-full max-w-[520px] flex-shrink-0">
             {/* Side tags */}
             <div className="absolute -left-5 top-1/2 -translate-y-1/2 flex flex-col gap-2.5 z-10 max-[600px]:hidden">
@@ -163,6 +158,9 @@ export default function Hero() {
                 src={ImgHelper.about.garmemt}
                 alt="Readymade garments manufactured in Tirupur"
                 fill
+                priority
+                sizes="(max-width: 600px) 92vw, 520px"
+                placeholder="blur"
                 style={{ objectFit: "cover" }}
               />
               {/* Fabric texture overlay */}
@@ -182,10 +180,7 @@ export default function Hero() {
                 <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#F8E22A] opacity-90 mb-2">
                   India's Textile Sector
                 </p>
-                <p
-                  className="text-[72px] font-black text-[#F8E22A] leading-none mb-2 -tracking-[2px]"
-                  style={{ fontFamily: "'Playfair Display', serif" }}
-                >
+                <p className="font-playfair text-[72px] font-black text-[#F8E22A] leading-none mb-2 -tracking-[2px]">
                   54%
                 </p>
                 <p className="text-[14px] text-white/70 leading-relaxed font-light max-w-[260px]">
@@ -203,10 +198,7 @@ export default function Hero() {
                   EXPORT
                 </span>
               </div>
-              <p
-                className="text-[26px] font-bold text-[#D4A800] leading-none mb-0.5"
-                style={{ fontFamily: "'Playfair Display', serif" }}
-              >
+              <p className="font-playfair text-[26px] font-bold text-[#D4A800] leading-none mb-0.5">
                 54%
               </p>
               <p className="text-[11px] font-medium text-neutral-500 tracking-[0.05em]">
@@ -216,10 +208,7 @@ export default function Hero() {
 
             {/* Corner accent */}
             <div className="absolute bottom-6 -right-5 bg-[#F8E22A] rounded-[10px] px-[18px] py-3 z-10 opacity-0 animate-[floatIn_0.7s_0.9s_forwards] [animation-timing-function:cubic-bezier(0.22,1,0.36,1)] max-[900px]:right-2 max-[600px]:right-1">
-              <strong
-                className="block text-[20px] font-black text-[#1a1a1a] leading-tight"
-                style={{ fontFamily: "'Playfair Display', serif" }}
-              >
+              <strong className="font-playfair block text-[20px] font-black text-[#1a1a1a] leading-tight">
                 #2
               </strong>
               <span className="text-[12px] font-medium text-[#1a1a1a]">

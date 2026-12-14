@@ -1,8 +1,9 @@
 "use client";
+
 import ImgHelper from "@/helper/img_helper";
-import Link from "next/link";
+import { whatsappLink } from "@/helper/site";
 import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 const categories = [
   {
@@ -10,7 +11,6 @@ const categories = [
     name: "T-Shirts",
     sub: "All genders & ages",
     bg: "linear-gradient(160deg,#F5C800,#B08000)",
-    link: "/",
     detail: {
       tagline: "The everyday essential, perfected.",
       description:
@@ -57,7 +57,6 @@ const categories = [
         ImgHelper.category.TShirts,
         ImgHelper.category.TShirts,
       ],
-      whatsapp: "918675450005",
     },
   },
   {
@@ -65,7 +64,6 @@ const categories = [
     name: "Wintershirts",
     sub: "Hoodies & crewnecks",
     bg: "linear-gradient(160deg,#222,#444)",
-    link: "/",
     detail: {
       tagline: "Warmth built for the streets.",
       description:
@@ -105,7 +103,6 @@ const categories = [
         ImgHelper.category.Sweatshirts,
         ImgHelper.category.Sweatshirts,
       ],
-      whatsapp: "918675450005",
     },
   },
   {
@@ -113,7 +110,6 @@ const categories = [
     name: "Kids Wear",
     sub: "0–14 years",
     bg: "linear-gradient(160deg,#FDE24A,#887800)",
-    link: "/",
     detail: {
       tagline: "Safe, soft, made for little ones.",
       description:
@@ -154,7 +150,6 @@ const categories = [
         ImgHelper.category.KidsWear,
         ImgHelper.category.KidsWear,
       ],
-      whatsapp: "918675450005",
     },
   },
   {
@@ -162,7 +157,6 @@ const categories = [
     name: "Infants",
     sub: "Newborn to 24m",
     bg: "linear-gradient(160deg,#333,#111)",
-    link: "/",
     detail: {
       tagline: "Gentle on the softest skin.",
       description:
@@ -203,7 +197,6 @@ const categories = [
         ImgHelper.category.Infants,
         ImgHelper.category.Infants,
       ],
-      whatsapp: "918675450005",
     },
   },
   {
@@ -211,7 +204,6 @@ const categories = [
     name: "Polo Shirts",
     sub: "Men's & Women's",
     bg: "linear-gradient(160deg,#F5C800,#A07800)",
-    link: "/",
     detail: {
       tagline: "Corporate-ready. Street-approved.",
       description:
@@ -251,7 +243,6 @@ const categories = [
         ImgHelper.category.PoloShirts,
         ImgHelper.category.PoloShirts,
       ],
-      whatsapp: "918675450005",
     },
   },
   {
@@ -259,7 +250,6 @@ const categories = [
     name: "Nightwear",
     sub: "Women's",
     bg: "linear-gradient(160deg,#F5C800,#A07800)",
-    link: "/",
     detail: {
       tagline: "Sleep in something beautiful.",
       description:
@@ -299,7 +289,6 @@ const categories = [
         ImgHelper.category.nightwear,
         ImgHelper.category.nightwear,
       ],
-      whatsapp: "918675450005",
     },
   },
   {
@@ -307,7 +296,6 @@ const categories = [
     name: "7XL Sizes",
     sub: "Men's & Women's",
     bg: "linear-gradient(160deg,#F5C800,#A07800)",
-    link: "/",
     detail: {
       tagline: "Every size. No compromise.",
       description:
@@ -341,7 +329,6 @@ const categories = [
         ImgHelper.category.sizes,
         ImgHelper.category.sizes,
       ],
-      whatsapp: "918675450005",
     },
   },
   {
@@ -349,7 +336,6 @@ const categories = [
     name: "Sleeves",
     sub: "Women's",
     bg: "linear-gradient(160deg,#F5C800,#A07800)",
-    link: "/",
     detail: {
       tagline: "Silhouettes that move with you.",
       description:
@@ -390,17 +376,19 @@ const categories = [
         ImgHelper.category.Sleeves,
         ImgHelper.category.Sleeves,
       ],
-      whatsapp: "918675450005",
     },
   },
 ];
 
+type Category = (typeof categories)[number];
+
 function StarRating({ count }: { count: number }) {
   return (
-    <span className="flex gap-0.5">
+    <span className="flex gap-0.5" role="img" aria-label={`${count} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((s) => (
         <svg
           key={s}
+          aria-hidden
           className={`w-3 h-3 ${s <= count ? "text-[#F5C800]" : "text-neutral-300"}`}
           fill="currentColor"
           viewBox="0 0 20 20"
@@ -416,16 +404,40 @@ function CategoryModal({
   category,
   onClose,
 }: {
-  category: (typeof categories)[0];
+  category: Category;
   onClose: () => void;
 }) {
   const [activeImg, setActiveImg] = useState(0);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const d = category.detail;
+  const titleId = useId();
 
-  const waMessage = encodeURIComponent(
-    `Hi! I'm interested in ordering *${category.name}*. Can you share more details?`,
+  // Only show thumbnails when there is more than one distinct image.
+  const images = Array.from(new Set(d.images));
+
+  const waLink = whatsappLink(
+    `Hi! I'm interested in ordering *${category.name}*. Can you share more details?`
   );
-  const waLink = `https://wa.me/${d.whatsapp}?text=${waMessage}`;
+
+  // Escape closes, page behind doesn't scroll, focus moves into the dialog
+  // and returns to the card that opened it.
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+      previouslyFocused?.focus();
+    };
+  }, [onClose]);
 
   return (
     <div
@@ -433,20 +445,26 @@ function CategoryModal({
       onClick={onClose}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" aria-hidden />
 
       {/* Modal */}
       <div
-        className="relative bg-white w-full max-w-[900px] max-h-[92vh] rounded-t-[28px] sm:rounded-[24px] overflow-y-auto z-10 scroll-hidden animate-[modalUp_0.4s_cubic-bezier(0.22,1,0.36,1)_forwards]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative bg-white w-full max-w-[900px] max-h-[92vh] rounded-t-[28px] sm:rounded-[24px] overflow-y-auto z-10 scroll-hidden animate-modalUp"
         onClick={(e) => e.stopPropagation()}
-        style={{ fontFamily: "'DM Sans', sans-serif" }}
       >
         {/* Close */}
         <button
+          ref={closeRef}
+          type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 z-20 w-9 h-9 rounded-full bg-black/8 hover:bg-black/14 flex items-center justify-center transition-colors"
+          aria-label="Close details"
+          className="absolute top-5 right-5 z-20 w-9 h-9 rounded-full bg-black/[0.08] hover:bg-black/[0.14] flex items-center justify-center transition-colors"
         >
           <svg
+            aria-hidden
             className="w-4 h-4 text-neutral-700"
             fill="none"
             stroke="currentColor"
@@ -466,9 +484,11 @@ function CategoryModal({
           <div className="p-5 flex flex-col gap-3">
             <div className="relative w-full aspect-[4/4.5] rounded-2xl overflow-hidden bg-neutral-100">
               <Image
-                src={d.images[activeImg]}
+                src={images[activeImg] ?? category.img}
                 alt={category.name}
                 fill
+                sizes="(max-width: 768px) 100vw, 450px"
+                placeholder="blur"
                 style={{ objectFit: "cover" }}
                 className="transition-opacity duration-300"
               />
@@ -477,34 +497,45 @@ function CategoryModal({
                 {category.name}
               </span>
             </div>
-            {/* Thumbnails */}
-            <div className="grid grid-cols-4 gap-2">
-              {d.images.map((img, i) => (
-                <button
-                  key={i}
-                  onClick={() => setActiveImg(i)}
-                  className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all ${
-                    activeImg === i
-                      ? "border-[#F5C800] scale-[1.03]"
-                      : "border-transparent opacity-60 hover:opacity-90"
-                  }`}
-                >
-                  <Image src={img} alt="" fill style={{ objectFit: "cover" }} />
-                </button>
-              ))}
-            </div>
+
+            {images.length > 1 && (
+              <div className="grid grid-cols-4 gap-2">
+                {images.map((img, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setActiveImg(i)}
+                    aria-label={`Show image ${i + 1} of ${images.length}`}
+                    aria-pressed={activeImg === i}
+                    className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all ${
+                      activeImg === i
+                        ? "border-[#F5C800] scale-[1.03]"
+                        : "border-transparent opacity-60 hover:opacity-90"
+                    }`}
+                  >
+                    <Image
+                      src={img}
+                      alt=""
+                      fill
+                      sizes="100px"
+                      style={{ objectFit: "cover" }}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* RIGHT — details */}
-          <div className="p-6 flex flex-col gap-5 overflow-y-auto scroll-hidden">
+          <div className="p-6 flex flex-col gap-5">
             {/* Header */}
             <div>
               <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B08000] mb-1">
                 {category.sub}
               </p>
               <h2
-                className="text-[2.1rem] font-black text-[#111] leading-tight mb-1"
-                style={{ fontFamily: "'Playfair Display', serif" }}
+                id={titleId}
+                className="font-playfair text-[2.1rem] font-black text-[#111] leading-tight mb-1 pr-10"
               >
                 {category.name}
               </h2>
@@ -520,23 +551,23 @@ function CategoryModal({
               <p className="text-[11px] font-bold tracking-[0.18em] uppercase text-neutral-400 mb-2.5">
                 Specifications
               </p>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-0 border border-neutral-100 rounded-2xl overflow-hidden">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-0 border border-neutral-100 rounded-2xl overflow-hidden">
                 {d.specs.map((s, i) => (
                   <div
-                    key={i}
+                    key={s.label}
                     className={`px-4 py-3 flex flex-col ${
                       i % 2 === 0 ? "border-r border-neutral-100" : ""
                     } ${i < d.specs.length - 2 ? "border-b border-neutral-100" : ""}`}
                   >
-                    <span className="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mb-0.5">
+                    <dt className="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mb-0.5">
                       {s.label}
-                    </span>
-                    <span className="text-[13px] font-semibold text-[#111]">
+                    </dt>
+                    <dd className="text-[13px] font-semibold text-[#111]">
                       {s.value}
-                    </span>
+                    </dd>
                   </div>
                 ))}
-              </div>
+              </dl>
             </div>
 
             {/* Types */}
@@ -544,16 +575,16 @@ function CategoryModal({
               <p className="text-[11px] font-bold tracking-[0.18em] uppercase text-neutral-400 mb-2.5">
                 Available Styles
               </p>
-              <div className="flex flex-wrap gap-2">
+              <ul className="flex flex-wrap gap-2 list-none">
                 {d.types.map((t) => (
-                  <span
+                  <li
                     key={t}
                     className="text-[12px] font-medium text-[#111] bg-[#FDF6D8] border border-[#F0D860]/50 rounded-full px-3.5 py-1.5"
                   >
                     {t}
-                  </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
 
             {/* Reviews */}
@@ -562,9 +593,9 @@ function CategoryModal({
                 Buyer Reviews
               </p>
               <div className="flex flex-col gap-2.5">
-                {d.reviews.map((r, i) => (
+                {d.reviews.map((r) => (
                   <div
-                    key={i}
+                    key={r.name}
                     className="bg-neutral-50 rounded-2xl px-4 py-3.5"
                   >
                     <div className="flex items-center justify-between mb-1.5">
@@ -591,9 +622,9 @@ function CategoryModal({
               href={waLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-1 flex items-center justify-center gap-3 bg-[#25D366] hover:bg-[#1ebe5a] active:scale-[0.98] text-white font-bold text-[15px] rounded-2xl py-4 transition-all"
+              className="mt-1 flex items-center justify-center gap-3 bg-[#25D366] hover:bg-[#1ebe5a] active:scale-[0.98] text-white font-bold text-[15px] rounded-2xl py-4 transition-all no-underline"
             >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <svg aria-hidden className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
               </svg>
               Order via WhatsApp
@@ -605,9 +636,58 @@ function CategoryModal({
   );
 }
 
+function CategoryCard({
+  category,
+  onOpen,
+  hidden,
+}: {
+  category: Category;
+  onOpen: () => void;
+  /** The duplicated copy that makes the loop seamless: hidden from screen readers and Tab. */
+  hidden?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-hidden={hidden || undefined}
+      tabIndex={hidden ? -1 : undefined}
+      aria-label={hidden ? undefined : `${category.name} – view details`}
+      className="text-left shrink-0 rounded-[20px] group/card"
+    >
+      <span className="block relative overflow-hidden rounded-[20px] w-[260px] h-[320px] cursor-pointer">
+        <span
+          className="absolute inset-0 transition-transform duration-500 group-hover/card:scale-[1.06]"
+          style={{ background: category.bg }}
+        >
+          <Image
+            src={category.img}
+            alt=""
+            fill
+            sizes="260px"
+            style={{ objectFit: "cover" }}
+          />
+        </span>
+        <span className="absolute inset-0 flex flex-col justify-end p-4 bg-[linear-gradient(to_top,rgba(0,0,0,0.65)_0%,transparent_55%)]">
+          <span className="font-poppins text-[1.35rem] font-bold text-white">
+            {category.name}
+          </span>
+          <span className="text-[0.62rem] text-white/60 tracking-[0.08em] mt-[2px]">
+            {category.sub}
+          </span>
+        </span>
+        {/* Hover pill */}
+        <span className="absolute top-4 right-4 bg-[#F8E22A] text-[#111] text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full opacity-0 group-hover/card:opacity-100 group-focus-visible/card:opacity-100 transition-opacity duration-200">
+          View Details
+        </span>
+      </span>
+    </button>
+  );
+}
+
 export default function Categories() {
-  const loopCategories = [...categories, ...categories];
-  const [selected, setSelected] = useState<(typeof categories)[0] | null>(null);
+  const [selected, setSelected] = useState<Category | null>(null);
+  const closeModal = useCallback(() => setSelected(null), []);
 
   return (
     <div className="bg-[#F5F5F5]" id="collections">
@@ -621,50 +701,27 @@ export default function Categories() {
           </h2>
         </div>
 
-        {/* Slider */}
+        {/* Slider — pauses on hover and while a card has keyboard focus.
+            The list is rendered twice so the -50% scroll loops seamlessly. */}
         <div className="w-full overflow-hidden relative mt-12 group">
-          <div className="flex gap-5 w-max animate-autoScroll group-hover:[animation-play-state:paused]">
-            {loopCategories.map((c, i) => (
-              <button
-                key={i}
-                onClick={() => setSelected(c)}
-                className="text-left focus:outline-none"
-              >
-                <div className="rv relative overflow-hidden rounded-[20px] min-w-[260px] w-[260px] h-[320px] shrink-0 cursor-pointer group/card">
-                  <div
-                    className="absolute inset-0 transition-transform duration-500 group-hover/card:scale-[1.06]"
-                    style={{ background: c.bg }}
-                  >
-                    <Image
-                      src={c.img}
-                      alt={c.name}
-                      fill
-                      style={{ objectFit: "cover" }}
-                    />
-                  </div>
-                  <div className="absolute inset-0 flex flex-col justify-end p-4 bg-[linear-gradient(to_top,rgba(0,0,0,0.65)_0%,transparent_55%)]">
-                    <div className="font-poppins text-[1.35rem] font-bold text-white">
-                      {c.name}
-                    </div>
-                    <div className="text-[0.62rem] text-white/60 tracking-[0.08em] mt-[2px]">
-                      {c.sub}
-                    </div>
-                  </div>
-                  {/* Hover pill */}
-                  <div className="absolute top-4 right-4 bg-[#F8E22A] text-[#111] text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full opacity-0 group-hover/card:opacity-100 transition-opacity duration-200">
-                    View Details
-                  </div>
-                </div>
-              </button>
+          <div className="flex gap-5 w-max animate-autoScroll group-hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]">
+            {categories.map((c) => (
+              <CategoryCard key={c.name} category={c} onOpen={() => setSelected(c)} />
+            ))}
+            {categories.map((c) => (
+              <CategoryCard
+                key={`${c.name}-copy`}
+                category={c}
+                onOpen={() => setSelected(c)}
+                hidden
+              />
             ))}
           </div>
         </div>
       </div>
 
       {/* Modal */}
-      {selected && (
-        <CategoryModal category={selected} onClose={() => setSelected(null)} />
-      )}
+      {selected && <CategoryModal category={selected} onClose={closeModal} />}
     </div>
   );
 }

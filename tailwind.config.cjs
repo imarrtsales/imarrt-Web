@@ -21,6 +21,7 @@ module.exports = {
       fontFamily: {
         poppins: ["var(--font-poppins)", "Poppins", "sans-serif"],
         dancing: ["var(--font-dancing)", "cursive"],
+        playfair: ["var(--font-playfair)", "Georgia", "serif"],
       },
       maxWidth: {
         container: "1380px",
@@ -50,10 +51,6 @@ module.exports = {
           from: { opacity: "0", transform: "translateX(-14px)" },
           to: { opacity: "1", transform: "translateX(0)" },
         },
-        autoScroll: {
-          "0%": { transform: "translateX(0)" },
-          "100%": { transform: "translateX(-50%)" },
-        },
         modalUp: {
           from: { opacity: "0", transform: "translateY(40px) scale(0.97)" },
           to: { opacity: "1", transform: "translateY(0) scale(1)" },
@@ -61,11 +58,10 @@ module.exports = {
       },
       animation: {
         mq: "mq 80s linear infinite",
-        autoScroll: "autoScroll 28s linear infinite",
+        autoScroll: "autoScroll 30s linear infinite",
         imgReveal: "imgReveal 0.9s 0.1s forwards cubic-bezier(0.22,1,0.36,1)",
         floatIn: "floatIn 0.7s forwards cubic-bezier(0.22,1,0.36,1)",
         slideIn: "slideIn 0.6s forwards cubic-bezier(0.22,1,0.36,1)",
-        autoScroll: "autoScroll 30s linear infinite",
         modalUp: "modalUp 0.4s cubic-bezier(0.22,1,0.36,1) forwards",
       },
     },
