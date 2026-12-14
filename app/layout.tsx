@@ -1,23 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Dancing_Script, Poppins, } from "next/font/google";
 import "./globals.css";
 import ScrollTop from "@/helper/ScrollTop";
 import { SITE } from "@/helper/site";
-
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-poppins",
-  display: "swap",
-});
-
-const dancingScript = Dancing_Script({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-dancing",
-  display: "swap",
-});
+import { fontVariables } from "./fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -164,8 +149,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${poppins.variable} ${dancingScript.variable}`}>
+    <html lang="en" className={fontVariables}>
       <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[2000] focus:bg-[#111111] focus:text-[#F8E22A] focus:px-4 focus:py-2 focus:rounded"
+        >
+          Skip to content
+        </a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

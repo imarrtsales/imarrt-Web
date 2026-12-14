@@ -164,12 +164,13 @@ export default function LogoPage() {
                 />
                 <Image
                   src={item.img}
-                  alt={item.name}
+                  alt={`${item.name} logo`}
                   width={220}
                   height={120}
+                  sizes="220px"
                   className="
                     relative z-[2] max-w-full h-auto object-contain
-                    transition-transform duration-[400ms] ease
+                    transition-transform duration-[400ms]
                     rounded-xl
                     group-hover:scale-[1.06]
                   "
@@ -196,13 +197,14 @@ export default function LogoPage() {
 
                 <div>
                   <a
-                    href="#products"
+                    href="/#products"
+                    aria-label={`View ${item.name} products`}
                     className="
-                      inline-block border-0 outline-none cursor-pointer
+                      inline-block border-0 cursor-pointer
                       text-[#111] text-[0.88rem] font-bold
                       px-5 py-[11px] rounded-full
                       no-underline
-                      transition-[transform,box-shadow] duration-300 ease
+                      transition-[transform,box-shadow] duration-300
                       hover:-translate-y-[2px]
                       hover:shadow-[0_14px_28px_rgba(245,200,0,0.22)]
                     "

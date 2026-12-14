@@ -1,17 +1,18 @@
 import ImgHelper from "@/helper/img_helper";
-import Link from "next/dist/client/link";
+import { SITE } from "@/helper/site";
+import Link from "next/link";
 import Image from "next/image";
 
 const features = [
   "Manufacturer & Supplier of Uniforms and Readymade Garments",
-  "Customized Orders(School, Corporate & Industrial Uniforms)",
+  "Customized Orders (School, Corporate & Industrial Uniforms)",
   "Quality Garments with International Standards",
   "Branded & Unbranded Stocklots",
   "Knit & Woven Garments for All Age Groups",
   "Private Labeling & Custom Branding Accepted",
   "Bulk Orders with Competitive Pricing",
-  "Located at Rayapuram, Tirupur — 641 601",
-  "+91 86754 50005 · info@imarrt.com",
+  `Located at Rayapuram, ${SITE.address.locality} — ${SITE.address.postalCodeDisplay}`,
+  `${SITE.phoneLinks[0].label} · ${SITE.emails[0]}`,
 ];
 
 export default function About() {
@@ -47,7 +48,9 @@ export default function About() {
               src={ImgHelper.Hero.Hero}
               alt="iMarrt garment store – readymade clothing collection"
               fill
-              style={{ objectFit: "cover", opacity: 1 }}
+              sizes="(max-width: 900px) 100vw, 50vw"
+              placeholder="blur"
+              style={{ objectFit: "cover" }}
             />
           </div>
 
@@ -79,13 +82,12 @@ export default function About() {
               max-[900px]:hidden
             "
           >
-            <Link href="#top">
+            <Link href="/#top" aria-label="iMarrt – back to top">
               <Image
                 src={ImgHelper.logo.main}
                 alt="iMarrt logo"
                 width={120}
                 height={90}
-                priority
               />
             </Link>
           </div>

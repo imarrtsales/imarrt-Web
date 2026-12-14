@@ -106,7 +106,7 @@ export default function Products() {
             </h2>
           </div>
           <Link
-            href="#contact"
+            href="/#contact"
             className="
               inline-block bg-[#111111] text-[#F8E22A] px-9 py-[14px] rounded-[3px]
               no-underline text-[0.71rem] font-bold tracking-[0.17em] uppercase
@@ -133,7 +133,7 @@ export default function Products() {
                 ${item.cardSpan}
                 rounded-md overflow-hidden border-2 border-transparent
                 transition-[border-color,transform,box-shadow] duration-[350ms]
-                cursor-pointer bg-[#F5F5F5] relative group
+                bg-[#F5F5F5] relative group
                 hover:border-[#F8E22A] hover:-translate-y-[5px] hover:shadow-[0_20px_48px_rgba(0,0,0,0.1)]
               `}
             >
@@ -155,7 +155,9 @@ export default function Products() {
                   src={item.img}
                   alt={item.name}
                   fill
-                  className="object-cover transition-transform duration-500 ease group-hover:scale-[1.06]"
+                  sizes="(max-width: 576px) 100vw, (max-width: 991px) 50vw, 60vw"
+                  placeholder="blur"
+                  className="object-cover transition-transform duration-500 group-hover:scale-[1.06]"
                 />
                 {/* dark bottom gradient (was .pc-img::after) */}
                 <div

@@ -1,11 +1,11 @@
-"use client";
-
 import ImgHelper from "@/helper/img_helper";
 import Image from "next/image";
 
+// Size-chart section. Not on the home page yet — add <Collections /> in app/page.tsx to show it.
 export default function Collections() {
   return (
     <section
+      id="size-chart"
       className="
         min-h-screen grid grid-cols-2 bg-[#F8E22A]
         max-[900px]:grid-cols-1
@@ -20,8 +20,9 @@ export default function Collections() {
       >
         <Image
           src={ImgHelper.Collections.Size}
-          alt="T Shirt"
+          alt="iMarrt garment size chart"
           fill
+          sizes="(max-width: 900px) 100vw, 50vw"
           className="object-cover"
         />
       </div>
