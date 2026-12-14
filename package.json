@@ -1,0 +1,36 @@
+{
+  "name": "imarrt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "lucide-react": "^1.14.0",
+    "next": "14.2.5",
+    "nodemailer": "^8.0.4",
+    "react": "^18",
+    "react-dom": "^18",
+    "react-icons": "^5.6.0",
+    "resend": "^6.12.4",
+    "sharp": "^0.34.5",
+    "tailwindcss-animate": "^1.0.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/nodemailer": "^7.0.11",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "autoprefixer": "^10.4.0",
+    "postcss": "^8.4.0",
+    "tailwindcss": "^3.4.0",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "caniuse-lite": "^1.0.30001833"
+  }
+}
